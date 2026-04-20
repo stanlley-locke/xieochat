@@ -1,0 +1,32 @@
+[package]
+name = "xieochat"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = { version = "0.7", features = ["ws", "multipart", "macros"] }
+axum-extra = { version = "0.9", features = ["typed-header"] }
+tokio = { version = "1", features = ["full"] }
+sqlx = { version = "0.7", features = ["runtime-tokio-native-tls", "postgres", "uuid", "chrono", "migrate"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+jsonwebtoken = "9"
+argon2 = "0.5"
+async-trait = "0.1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+dotenvy = "0.15"
+anyhow = "1"
+thiserror = "1"
+dashmap = "5"
+futures-util = "0.3"
+tower-http = { version = "0.5", features = ["cors", "trace", "limit", "validate-request"] }
+tower = { version = "0.4", features = ["util", "limit"] }
+aws-sdk-s3 = "1"
+aws-config = "1"
+bytes = "1"
+mime = "0.3"
+validator = { version = "0.18", features = ["derive"] }
+regex = "1"

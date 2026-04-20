@@ -1,0 +1,444 @@
+### ============================================================
+### xieochat API — Full Endpoint Test Suite
+### Use with VS Code "REST Client" extension (humao.rest-client)
+### ============================================================
+
+@base = http://127.0.0.1:3000
+@contentType = application/json
+
+### ─────────────────────────────────────────────────────────────
+### 0. HEALTH CHECK
+### ─────────────────────────────────────────────────────────────
+
+### GET /health  →  200 "OK"
+GET {{base}}/health
+
+### ─────────────────────────────────────────────────────────────
+### 1. AUTH — REGISTER
+### ─────────────────────────────────────────────────────────────
+
+### 1a. Register User A (primary test account)
+# @name registerA
+POST {{base}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "alice_test",
+  "email": "alice@example.com",
+  "password": "supersecret123",
+  "display_name": "Alice"
+}
+
+###
+
+### 1b. Register User B (second account for conversation tests)
+# @name registerB
+POST {{base}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "bob_test",
+  "email": "bob@example.com",
+  "password": "supersecret123",
+  "display_name": "Bob"
+}
+
+###
+
+### 1c. Register — validation fail: username too short (< 3 chars)
+POST {{base}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "ab",
+  "email": "short@example.com",
+  "password": "supersecret123"
+}
+
+###
+
+### 1d. Register — validation fail: invalid email
+POST {{base}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "badmail_user",
+  "email": "not-an-email",
+  "password": "supersecret123"
+}
+
+###
+
+### 1e. Register — validation fail: password too short (< 8 chars)
+POST {{base}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "weakpass_user",
+  "email": "weak@example.com",
+  "password": "short"
+}
+
+###
+
+### 1f. Register — duplicate username/email (run 1a first)
+POST {{base}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "alice_test",
+  "email": "alice@example.com",
+  "password": "supersecret123"
+}
+
+### ─────────────────────────────────────────────────────────────
+### 2. AUTH — LOGIN
+### ─────────────────────────────────────────────────────────────
+
+### 2a. Login with username  →  200 with access_token + refresh_token
+# @name loginA
+POST {{base}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username_or_email": "alice_test",
+  "password": "supersecret123"
+}
+
+###
+
+### Save tokens from loginA response — update these after running 2a
+@accessTokenA  = PASTE_ACCESS_TOKEN_HERE
+@refreshTokenA = PASTE_REFRESH_TOKEN_HERE
+@userIdA       = PASTE_USER_ID_HERE
+
+### 2b. Login with email
+POST {{base}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username_or_email": "alice@example.com",
+  "password": "supersecret123"
+}
+
+###
+
+### 2c. Login — wrong password  →  401
+POST {{base}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username_or_email": "alice_test",
+  "password": "wrongpassword"
+}
+
+###
+
+### 2d. Login — non-existent user  →  401
+POST {{base}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username_or_email": "nobody",
+  "password": "supersecret123"
+}
+
+### ─────────────────────────────────────────────────────────────
+### 3. AUTH — TOKEN REFRESH
+### ─────────────────────────────────────────────────────────────
+
+### 3a. Refresh tokens with a valid refresh_token  →  200
+POST {{base}}/auth/refresh
+Content-Type: {{contentType}}
+
+{
+  "refresh_token": "{{refreshTokenA}}"
+}
+
+###
+
+### 3b. Refresh — tampered/invalid token  →  401
+POST {{base}}/auth/refresh
+Content-Type: {{contentType}}
+
+{
+  "refresh_token": "this.is.not.a.jwt"
+}
+
+###
+
+### 3c. Refresh — using an ACCESS token as refresh  →  401 (wrong type)
+POST {{base}}/auth/refresh
+Content-Type: {{contentType}}
+
+{
+  "refresh_token": "{{accessTokenA}}"
+}
+
+### ─────────────────────────────────────────────────────────────
+### 4. USERS
+### ─────────────────────────────────────────────────────────────
+
+### 4a. GET /api/users/me  — own profile  →  200
+GET {{base}}/api/users/me
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 4b. GET /api/users/me  — no token  →  401
+GET {{base}}/api/users/me
+
+###
+
+### 4c. GET /api/users/me  — bad token  →  401
+GET {{base}}/api/users/me
+Authorization: Bearer badtoken
+
+###
+
+### 4d. Search users by username fragment
+GET {{base}}/api/users/search?q=alice
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 4e. Search users with custom limit
+GET {{base}}/api/users/search?q=test&limit=5
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 4f. Search — no results (gibberish query)
+GET {{base}}/api/users/search?q=zzznobody999
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 4g. GET /api/users/:id  — get a specific user (replace with real UUID)
+@targetUserId = PASTE_BOB_USER_ID_HERE
+GET {{base}}/api/users/{{targetUserId}}
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 4h. GET /api/users/:id  — non-existent UUID  →  404
+GET {{base}}/api/users/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 4i. GET /api/users/:id  — malformed UUID  →  400/422
+GET {{base}}/api/users/not-a-uuid
+Authorization: Bearer {{accessTokenA}}
+
+### ─────────────────────────────────────────────────────────────
+### 5. CONVERSATIONS (CHATS)
+### ─────────────────────────────────────────────────────────────
+
+### 5a. List conversations (empty initially)  →  200 []
+GET {{base}}/api/chats
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 5b. Create a direct message (1-on-1) conversation with Bob
+# @name createDM
+POST {{base}}/api/chats
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessTokenA}}
+
+{
+  "user_ids": ["PASTE_BOB_USER_ID_HERE"],
+  "is_group": false
+}
+
+###
+
+### Save conversation id from response above
+@conversationId = PASTE_CONVERSATION_ID_HERE
+
+### 5c. Create a group conversation
+# @name createGroup
+POST {{base}}/api/chats
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessTokenA}}
+
+{
+  "user_ids": ["PASTE_BOB_USER_ID_HERE"],
+  "name": "Test Group",
+  "is_group": true
+}
+
+###
+
+### 5d. List conversations — should now show created ones
+GET {{base}}/api/chats
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 5e. Get a specific conversation
+GET {{base}}/api/chats/{{conversationId}}
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 5f. Get conversation — non-existent  →  404/403
+GET {{base}}/api/chats/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 5g. Create conversation — no auth  →  401
+POST {{base}}/api/chats
+Content-Type: {{contentType}}
+
+{
+  "user_ids": [],
+  "is_group": false
+}
+
+### ─────────────────────────────────────────────────────────────
+### 6. MESSAGES
+### ─────────────────────────────────────────────────────────────
+
+### 6a. Get messages (empty to start)  →  200 []
+GET {{base}}/api/chats/{{conversationId}}/messages
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 6b. Get messages with limit
+GET {{base}}/api/chats/{{conversationId}}/messages?limit=10
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 6c. Get messages before a specific timestamp (ISO 8601)
+GET {{base}}/api/chats/{{conversationId}}/messages?before=2030-01-01T00:00:00Z&limit=20
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 6d. Get messages — non-participant conversation  →  403
+# Alice tries to read a conversation she's not in
+GET {{base}}/api/chats/00000000-0000-0000-0000-000000000001/messages
+Authorization: Bearer {{accessTokenA}}
+
+###
+
+### 6e. Get messages — no auth  →  401
+GET {{base}}/api/chats/{{conversationId}}/messages
+
+### ─────────────────────────────────────────────────────────────
+### 7. MARK READ
+### ─────────────────────────────────────────────────────────────
+
+### 7a. Mark a message as read (replace message_id with a real one)
+@messageId = PASTE_MESSAGE_ID_HERE
+POST {{base}}/api/chats/{{conversationId}}/read
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessTokenA}}
+
+{
+  "message_id": "{{messageId}}"
+}
+
+###
+
+### 7b. Mark read — idempotent (second call should still succeed)
+POST {{base}}/api/chats/{{conversationId}}/read
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessTokenA}}
+
+{
+  "message_id": "{{messageId}}"
+}
+
+###
+
+### 7c. Mark read — no auth  →  401
+POST {{base}}/api/chats/{{conversationId}}/read
+Content-Type: {{contentType}}
+
+{
+  "message_id": "{{messageId}}"
+}
+
+### ─────────────────────────────────────────────────────────────
+### 8. MEDIA UPLOAD
+### ─────────────────────────────────────────────────────────────
+
+### 8a. Upload a file (multipart/form-data)
+### NOTE: VS Code REST Client syntax for file upload:
+POST {{base}}/upload
+Authorization: Bearer {{accessTokenA}}
+Content-Type: multipart/form-data; boundary=----Boundary
+
+------Boundary
+Content-Disposition: form-data; name="file"; filename="test.txt"
+Content-Type: text/plain
+
+Hello, this is a test file upload!
+------Boundary--
+
+###
+
+### 8b. Upload — no file field  →  400
+POST {{base}}/upload
+Authorization: Bearer {{accessTokenA}}
+Content-Type: multipart/form-data; boundary=----Boundary
+
+------Boundary
+Content-Disposition: form-data; name="other_field"
+
+not a file
+------Boundary--
+
+###
+
+### 8c. Upload — no auth  →  401
+POST {{base}}/upload
+Content-Type: multipart/form-data; boundary=----Boundary
+
+------Boundary
+Content-Disposition: form-data; name="file"; filename="test.txt"
+Content-Type: text/plain
+
+Hello!
+------Boundary--
+
+### ─────────────────────────────────────────────────────────────
+### 9. WEBSOCKET (manual wscat / websocat instructions)
+### ─────────────────────────────────────────────────────────────
+### WebSocket cannot be tested with REST Client — use wscat or websocat:
+###
+### Install:  npm install -g wscat
+### Connect:  wscat -c "ws://127.0.0.1:3000/ws?token=PASTE_ACCESS_TOKEN_HERE"
+###
+### After connecting, send JSON frames:
+###
+### Ping:
+###   {"type":"ping"}
+###   → Server replies: {"type":"pong"}
+###
+### Subscribe to a conversation:
+###   {"type":"subscribe","conversation_id":"PASTE_CONVERSATION_ID_HERE"}
+###
+### Send a message:
+###   {"type":"send_message","conversation_id":"PASTE_CONVERSATION_ID_HERE","content":"Hello via WS!"}
+###
+### Typing indicator:
+###   {"type":"typing","conversation_id":"PASTE_CONVERSATION_ID_HERE","is_typing":true}
+###
+### Mark message read:
+###   {"type":"mark_read","message_id":"PASTE_MESSAGE_ID_HERE"}
+###
+### Add reaction:
+###   {"type":"react","message_id":"PASTE_MESSAGE_ID_HERE","emoji":"👍"}
+###
+### Remove reaction:
+###   {"type":"remove_reaction","message_id":"PASTE_MESSAGE_ID_HERE","emoji":"👍"}
+###
+### Connect with bad/missing token (should disconnect immediately):
+###   wscat -c "ws://127.0.0.1:3000/ws?token=badtoken"

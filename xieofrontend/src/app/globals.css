@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+:root {
+  /* ── Monochrome scale ─────────────────────── */
+  --bg-base:    #09090b;
+  --bg-surface: #111113;
+  --bg-card:    #18181b;
+  --bg-hover:   #1f1f23;
+  --border:     #27272a;
+  --border-hi:  #3f3f46;
+
+  /* ── Typography ───────────────────────────── */
+  --text-primary:   #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted:     #52525b;
+
+  /* ── Semantic ─────────────────────────────── */
+  --success: #22c55e;
+  --danger:  #ef4444;
+  --warning: #f59e0b;
+
+  /* ── White accent (used for CTA/active) ───── */
+  --accent:   #ffffff;
+  --accent-sm: rgba(255,255,255,0.06);
+}
+
+/* ── Reset ──────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Scrollbar ──────────────────────────────── */
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ── Glass panel ────────────────────────────── */
+.glass {
+  background: rgba(18,18,20,0.85);
+  backdrop-filter: blur(20px) saturate(1.2);
+  border: 1px solid var(--border);
+}
+
+/* ── Surface panel ──────────────────────────── */
+.surface {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* ── Button – Primary (white on black) ──────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s, opacity 0.15s;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--text-primary);
+  color: var(--bg-base);
+}
+.btn-primary:hover:not(:disabled) { background: #e4e4e7; transform: translateY(-1px); }
+.btn-primary:active:not(:disabled) { transform: translateY(0); }
+.btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ── Button – Ghost ─────────────────────────── */
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-hi);
+}
+
+/* ── Input ──────────────────────────────────── */
+.input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.input::placeholder { color: var(--text-muted); }
+.input:focus { border-color: var(--border-hi); }
+
+/* ── Textarea variant ───────────────────────── */
+.input-area {
+  resize: none;
+  height: auto;
+  padding: 9px 12px;
+  line-height: 1.5;
+}
+
+/* ── Badge ──────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: var(--text-primary);
+  color: var(--bg-base);
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 99px;
+}
+
+/* ── Divider ────────────────────────────────── */
+.divider { border: none; border-top: 1px solid var(--border); }
+
+/* ── Animations ─────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn 0.2s ease both; }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spin { animation: spin 0.8s linear infinite; }
+
+@keyframes blink {
+  0%, 100% { opacity: 0.2; }
+  50%       { opacity: 1; }
+}
+
+/* ── Social / Instagram animations ─────────── */
+@keyframes heartPop {
+  0%   { transform: scale(0.5); opacity: 1; }
+  50%  { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1);   opacity: 0; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes reactionPop {
+  0%   { transform: scale(0.8); opacity: 0; }
+  60%  { transform: scale(1.1); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+.reaction-pill {
+  animation: reactionPop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.reaction-pill:hover {
+  transform: translateY(-2px) scale(1.05);
+  background: rgba(45,45,45,0.95);
+}
+
+/* ── Responsive helpers ─────────────────────── */
+@media (max-width: 768px) {
+  .mobile-nav  { display: flex !important; }
+  .hide-mobile { display: none !important; }
+}
+@media (min-width: 769px) {
+  .hide-desktop { display: none !important; }
+  .settings-sidebar { display: flex !important; }
+}
+
+/* ── Scrollbar hide ─────────────────────────── */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
